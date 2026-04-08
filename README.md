@@ -4,16 +4,45 @@ but they either are actually too complex, requiring additional electronic
 parts such as capacitor, transistor, resistors, ... or lack stripped-down
 configuration actually in-use when dealing with a smart meter from Groupe E.
 
+
+## Hardware
+
+- 1× WeMos D1 Mini TYPE-C ESP8266 ESP-12F
+- 1× RJ12 cable
+
 After trials and errors, I found the easiest working tutorial on
-https://github.com/Beaky2000/esphome-p1mini.
+https://github.com/Beaky2000/esphome-p1mini:
+
+Use a RJ12 connector and cable (6 wires). You need to keep about 7 cm of cable
+(cut it) and uncover the internal wires, keeping about 2 cm of black cable
+enclosure.
+
+
+## Wiring
+
+Wiring is simple. Only five of the pins from the connector are used, the
+last one (number 4) is of no use:
+
+<p align="center">
+  <img src="images/RJ12-pins.png">
+</p>
+
+Connect them to the D1 mini:
+
+<p align="center">
+  <img src="images/D1mini-pins.png">
+</p>
+
+Optionally, you can use some hot-melt glue and heat shrink tubing to make
+the whole more robust.
 
 
 ## Code
 
 ```yaml
 esphome:
-  name: p1-groupe-e
-  friendly_name: p1-groupe-e
+  name: "groupe-e-p1"
+  friendly_name: "Groupe E P1"
 
 esp8266:
   board: d1_mini
@@ -37,7 +66,7 @@ wifi:
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
-    ssid: "P1 Groupe E Fallback Hotspot"
+    ssid: "Groupe E P1 Fallback Hotspot"
     password: "--redacted--"
 
 captive_portal:
@@ -223,6 +252,9 @@ text_sensor:
     #  name: "Raw DSMR Telegram"
     #  internal: true
 ```
+
+**Note:** The sensors which are commented out are working but have been
+disabled in my setup as they were of no use.
 
 
 ## Home Assistant
