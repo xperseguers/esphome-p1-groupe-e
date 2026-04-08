@@ -1,3 +1,7 @@
+![Header image](images/header.jpg)
+
+# esphome-p1-groupe-e
+
 This project provides the instructions to connect your smart meter from
 Groupe E to your Home Assistant. There are plenty of tutorials online
 but they either are actually too complex, requiring additional electronic
