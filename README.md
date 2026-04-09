@@ -117,11 +117,11 @@ sensor:
       id: energy_returned_tariff2
       name: "Énergie injectée tarif bas"
 
-    # 1.7.0
+    ## 1.7.0
     #power_delivered:
     #  name: "Puissance soutirée"
 
-    # 2.7.0
+    ## 2.7.0
     #power_returned:
     #  name: "Puissance injectée"
 
@@ -201,6 +201,9 @@ sensor:
     type: sum
     id: energy_delivered
     name: "Énergie soutirée"
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
     sources:
       - source: energy_delivered_tariff1
       - source: energy_delivered_tariff2
@@ -210,6 +213,9 @@ sensor:
     type: sum
     id: energy_returned
     name: "Énergie injectée"
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
     sources:
       - source: energy_returned_tariff1
       - source: energy_returned_tariff2
@@ -219,6 +225,9 @@ sensor:
     type: sum
     id: power_delivered
     name: "Puissance soutirée"
+    unit_of_measurement: "kW"
+    device_class: power
+    state_class: measurement
     sources:
       - source: power_delivered_l1
       - source: power_delivered_l2
@@ -229,6 +238,9 @@ sensor:
     type: sum
     id: power_returned
     name: "Puissance injectée"
+    unit_of_measurement: "kW"
+    device_class: power
+    state_class: measurement
     sources:
       - source: power_returned_l1
       - source: power_returned_l2
@@ -250,8 +262,8 @@ text_sensor:
     #equipment_id:
     #  name: "Electric Meter Equipment ID. OBIS: 0-0:96.1.1"
 
-    # The (decrypted) unparsed telegram, marked as an internal sensor.
-    # Can also be used to trigger an action based on the last values.
+    ## The (decrypted) unparsed telegram, marked as an internal sensor.
+    ## Can also be used to trigger an action based on the last values.
     #telegram:
     #  name: "Raw DSMR Telegram"
     #  internal: true
@@ -263,4 +275,63 @@ disabled in my setup as they were of no use.
 
 ## Home Assistant
 
-TODO
+<p align="center">
+  <img src="images/electricity-usage.png">
+</p>
+
+Open the dashboard "Energy", then click on the pencil icon top right.
+
+There are various ways to configure your grid connections. Suggestion is to
+create three entries, one for the consumption at peak rate, one for the
+consumption at offpeak rate and one for the power measurement, the live feed
+of kW consumption from the grid:
+
+<p align="center">
+  <img src="images/electricity-grid.png">
+</p>
+
+The reason for that separate connection for the live feed stems from having a
+combined peak+offpeak power measurement and it may feel strange to associate it
+with either peak or offpeak connection, but feel free to configure the way it
+best fits you.
+
+You should configure a grid connection like depicted below. E.g., with the
+peak connection:
+
+<p align="center">
+  <img src="images/grid-connection.png">
+</p>
+
+Price may either be static or using an entity tracking the costs, see below.
+
+
+### Pricing for Groupe E
+
+The current pricing is available off https://www.groupe-e.ch/fr/votre-reseau/tarifs-revendeurs.
+
+Note: there is a [JSON-based API](# See: https://api.tariffs.groupe-e.ch/v1/tariffs?start_timestamp=2026-01-01T02:00:00+02:00&end_timestamp=2026-01-01T12:00:59+02:00)
+available but it does not seem to provide the rates we are looking for.
+
+As an example, let's focus on their widely-used "PLUS" plan with peak and
+offpeak rates (in ct/kWh), in 2026:
+
+| Type         | Energy | Network | Swissgrid | Total TTC |
+|--------------|--------|---------|-----------|-----------|
+| Peak rate    |  16.65 |    8.50 |      1.87 |     29.21 |
+| Offpeak rate |  11.95 |    3.15 |      1.87 |     18.34 |
+
+Using this information, let's create a price sensor that updates dynamically
+based on the current rate by adding this to `configuration.yaml`:
+
+```yaml
+template:
+  - trigger:
+      - trigger: state
+        entity_id:
+          - sensor.groupe_e_p1_tarif_electricite
+    sensor:
+      - name: Tarif double Groupe E
+        unique_id: tarif_double_groupe_e
+        unit_of_measurement: "CHF/kWh"
+        state: "{{ 0.2921 if is_state('sensor.groupe_e_p1_tarif_electricite','0001') else 0.1834 }}"
+```
