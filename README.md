@@ -309,7 +309,7 @@ Price may either be static or using an entity tracking the costs, see below.
 
 The current pricing is available off https://www.groupe-e.ch/fr/votre-reseau/tarifs-revendeurs.
 
-Note: there is a [JSON-based API](# See: https://api.tariffs.groupe-e.ch/v1/tariffs?start_timestamp=2026-01-01T02:00:00+02:00&end_timestamp=2026-01-01T12:00:59+02:00)
+Note: there is a [JSON-based API](https://api.tariffs.groupe-e.ch/v1/tariffs?start_timestamp=2026-01-01T02:00:00+02:00&end_timestamp=2026-01-01T12:00:59+02:00)
 available but it does not seem to provide the rates we are looking for.
 
 As an example, let's focus on their widely-used "PLUS" plan with peak and
